@@ -8,6 +8,9 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.ws.config.annotation.EnableWs;
 import org.springframework.ws.config.annotation.WsConfigurerAdapter;
 import org.springframework.ws.transport.http.MessageDispatcherServlet;
+import org.springframework.ws.soap.server.endpoint.SoapFaultMappingExceptionResolver;
+import org.springframework.ws.soap.server.endpoint.SoapFaultDefinition;
+import java.util.Locale;
 import org.springframework.ws.wsdl.wsdl11.DefaultWsdl11Definition;
 import org.springframework.xml.xsd.SimpleXsdSchema;
 import org.springframework.xml.xsd.XsdSchema;
@@ -33,6 +36,22 @@ public class WebServiceConfig extends WsConfigurerAdapter {
 		wsdl11Definition.setSchema(booksSchema);
 		return wsdl11Definition;
 	}
+
+	@Bean
+    public SoapFaultMappingExceptionResolver exceptionResolver() {
+        SoapFaultMappingExceptionResolver resolver = new SoapFaultMappingExceptionResolver() {
+            @Override
+            protected SoapFaultDefinition getFaultDefinition(Object endpoint, Exception ex) {
+                SoapFaultDefinition definition = new SoapFaultDefinition();
+                definition.setFaultCode(SoapFaultDefinition.SERVER);
+                definition.setFaultStringOrReason("ERROR: " + ex.getMessage());
+                definition.setLocale(Locale.ENGLISH);
+                return definition;
+            }
+        };
+        resolver.setOrder(1);
+        return resolver;
+    }
 
 	@Bean
     public XsdSchema booksSchema() {
